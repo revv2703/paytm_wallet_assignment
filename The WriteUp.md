@@ -1,4 +1,4 @@
-## Paytm Wallet Project Write-Up
+## Payzo Wallet Project Write-Up
 
 ## 1. Data Model
 Our relational schema is built on **PostgreSQL** to leverage strong ACID properties, row-level locking, and transactional guarantees.

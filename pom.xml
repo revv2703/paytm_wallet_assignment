@@ -11,12 +11,12 @@
         <relativePath/>
     </parent>
 
-    <groupId>com.paytm</groupId>
-    <artifactId>paytm-wallet-parent</artifactId>
+    <groupId>com.payzo</groupId>
+    <artifactId>payzo-wallet-parent</artifactId>
     <version>1.0.0-SNAPSHOT</version>
     <packaging>pom</packaging>
-    <name>paytm-wallet-parent</name>
-    <description>Paytm wallet service multi-module parent</description>
+    <name>payzo-wallet-parent</name>
+    <description>Payzo wallet service multi-module parent</description>
 
     <modules>
         <module>wallet-common</module>

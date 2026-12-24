@@ -3,7 +3,7 @@ server:
 
 spring:
   application:
-    name: wallet-api
+    name: payzo-wallet-api
   profiles:
     active: ${SPRING_PROFILES_ACTIVE:dev}
   datasource:

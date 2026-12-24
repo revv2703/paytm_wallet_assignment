@@ -1,6 +1,6 @@
-# Paytm Wallet API
+# Payzo Wallet API
 
-A minimal wallet and peer-to-peer transfer service scaffold aligned to the Paytm PML R2 Agentic Exercise.
+A minimal wallet and peer-to-peer transfer service scaffold aligned to the PML R2 Agentic Exercise.
 
 ## All you need
 http://localhost:8080/swagger-ui/index.html
@@ -31,6 +31,8 @@ The project is organized by responsibility:
    mvn spring-boot:run
 3. Check health:
    curl http://localhost:8080/health
+
+The `/auth/token` endpoint is available only in the `dev` profile for local testing. In production, set `SPRING_PROFILES_ACTIVE=prod` and provide `JWT_SECRET` as a Base64-encoded key containing at least 256 bits of random secret material. Issue user tokens through a trusted identity provider using the same verification key.
 
 ## Docker
 
