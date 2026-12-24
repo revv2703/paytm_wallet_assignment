@@ -45,7 +45,9 @@ public class TransferServiceImpl implements TransferService {
     private final Optional<CacheManager> cacheManager;
     private final WalletMetricsService walletMetricsService;
 
-    public TransferServiceImpl(WalletRepository walletRepository, TransferRepository transferRepository, IdempotencyService idempotencyService, Clock clock, Optional<CacheManager> cacheManager, WalletMetricsService walletMetricsService) {
+    public TransferServiceImpl(WalletRepository walletRepository, TransferRepository transferRepository,
+            IdempotencyService idempotencyService, Clock clock, Optional<CacheManager> cacheManager,
+            WalletMetricsService walletMetricsService) {
         this.walletRepository = walletRepository;
         this.transferRepository = transferRepository;
         this.idempotencyService = idempotencyService;
@@ -73,7 +75,8 @@ public class TransferServiceImpl implements TransferService {
             }
 
             String idempotencyKey = request.idempotencyKey().trim();
-            logger.info("createTransfer request idempotencyKey={} from={} to={} amount={}", idempotencyKey, request.from(), request.to(), request.amountPaise());
+            logger.info("createTransfer request idempotencyKey={} from={} to={} amount={}", idempotencyKey,
+                    request.from(), request.to(), request.amountPaise());
 
             List<String> orderedWalletIds = Stream.of(request.from(), request.to())
                     .sorted(Comparator.naturalOrder())
@@ -106,7 +109,8 @@ public class TransferServiceImpl implements TransferService {
                 if (!Objects.equals(transfer.getFromWalletId(), request.from())
                         || !Objects.equals(transfer.getToWalletId(), request.to())
                         || !Objects.equals(transfer.getAmountPaise(), request.amountPaise())) {
-                    logger.warn("Idempotency key conflict for key={} (post-lock). existing(from={},to={},amount={}) vs request(from={},to={},amount={})",
+                    logger.warn(
+                            "Idempotency key conflict for key={} (post-lock). existing(from={},to={},amount={}) vs request(from={},to={},amount={})",
                             idempotencyKey,
                             transfer.getFromWalletId(), transfer.getToWalletId(), transfer.getAmountPaise(),
                             request.from(), request.to(), request.amountPaise());
@@ -134,7 +138,8 @@ public class TransferServiceImpl implements TransferService {
         }
     }
 
-    private TransferResponse handleInsufficientBalance(CreateTransferRequest request, String idempotencyKey, WalletEntity fromWallet, WalletEntity toWallet) {
+    private TransferResponse handleInsufficientBalance(CreateTransferRequest request, String idempotencyKey,
+            WalletEntity fromWallet, WalletEntity toWallet) {
         String reason = Constants.TRANSFER_INSUFFICIENT_BALANCE;
         TransferEntity declined = new TransferEntity(
                 Constants.TRANSFER_ID_PREFIX + UUID.randomUUID(),
@@ -143,12 +148,12 @@ public class TransferServiceImpl implements TransferService {
                 request.amountPaise(),
                 idempotencyKey,
                 Constants.TRANSFER_DECLINED,
-                Instant.now(clock)
-        );
+                Instant.now(clock));
         declined.setDeclinedReason(reason);
 
         try {
-            logger.info("Persisting declined transfer for idempotencyKey={} due to insufficient balance", idempotencyKey);
+            logger.info("Persisting declined transfer for idempotencyKey={} due to insufficient balance",
+                    idempotencyKey);
             return TransferMapper.toResponse(transferRepository.saveAndFlush(declined));
         } catch (DataIntegrityViolationException ex) {
             logger.info("Declined transfer insert conflict for idempotencyKey={}, fetching existing", idempotencyKey);
@@ -156,8 +161,10 @@ public class TransferServiceImpl implements TransferService {
             if (existing.isPresent()) {
                 return TransferMapper.toResponse(existing.get());
             }
-            logger.error("Failed to save declined transfer and no existing transfer found for idempotencyKey={}", idempotencyKey, ex);
-            throw new ApiException(Constants.TRANSFER_CREATION_FAILED + ": failed to save declined transfer", HttpStatus.INTERNAL_SERVER_ERROR);
+            logger.error("Failed to save declined transfer and no existing transfer found for idempotencyKey={}",
+                    idempotencyKey, ex);
+            throw new ApiException(Constants.TRANSFER_CREATION_FAILED + ": failed to save declined transfer",
+                    HttpStatus.INTERNAL_SERVER_ERROR);
         }
     }
 
@@ -168,15 +175,16 @@ public class TransferServiceImpl implements TransferService {
     }
 
     private void cacheUpdatedWallets(WalletEntity fromWallet, WalletEntity toWallet) {
-//        TODO
-//        cacheManager.ifPresent(cm -> {
-//            Cache cache = cm.getCache("walletBalances");
-//            if (cache != null) {
-//                cache.put(fromWallet.getWalletId(), fromWallet.getBalancePaise());
-//                cache.put(toWallet.getWalletId(), toWallet.getBalancePaise());
-//                logger.debug("Updated cache balances for wallets {} and {}", fromWallet.getWalletId(), toWallet.getWalletId());
-//            }
-//        });
+        // TODO
+        // cacheManager.ifPresent(cm -> {
+        // Cache cache = cm.getCache("walletBalances");
+        // if (cache != null) {
+        // cache.put(fromWallet.getWalletId(), fromWallet.getBalancePaise());
+        // cache.put(toWallet.getWalletId(), toWallet.getBalancePaise());
+        // logger.debug("Updated cache balances for wallets {} and {}",
+        // fromWallet.getWalletId(), toWallet.getWalletId());
+        // }
+        // });
     }
 
     private TransferResponse saveCompletedTransfer(CreateTransferRequest request, String idempotencyKey) {
@@ -187,8 +195,7 @@ public class TransferServiceImpl implements TransferService {
                 request.amountPaise(),
                 idempotencyKey,
                 Constants.TRANSFER_COMPLETED,
-                Instant.now(clock)
-        );
+                Instant.now(clock));
 
         try {
             logger.info("Persisting completed transfer for idempotencyKey={}", idempotencyKey);
@@ -202,8 +209,10 @@ public class TransferServiceImpl implements TransferService {
                 walletMetricsService.incrementTransferCreated();
                 return TransferMapper.toResponse(existing.get());
             }
-            logger.error("Failed to save completed transfer and no existing transfer found for idempotencyKey={}", idempotencyKey, ex);
-            throw new ApiException(Constants.TRANSFER_CREATION_FAILED + ": database error while creating transfer", HttpStatus.INTERNAL_SERVER_ERROR);
+            logger.error("Failed to save completed transfer and no existing transfer found for idempotencyKey={}",
+                    idempotencyKey, ex);
+            throw new ApiException(Constants.TRANSFER_CREATION_FAILED + ": database error while creating transfer",
+                    HttpStatus.INTERNAL_SERVER_ERROR);
         }
     }
 
@@ -221,16 +230,16 @@ public class TransferServiceImpl implements TransferService {
                     logger.info("Transfer not found for id={}", id);
                     return new ApiException(Constants.TRANSFER_NOT_FOUND, HttpStatus.NOT_FOUND);
                 });
-            String userId = SecurityUtil.currentUserId();
-            boolean ownsTransferWallet = walletRepository.findByWalletId(transfer.getFromWalletId())
+        String userId = SecurityUtil.currentUserId();
+        boolean ownsTransferWallet = walletRepository.findByWalletId(transfer.getFromWalletId())
                 .map(wallet -> Objects.equals(wallet.getUserId(), userId))
                 .orElse(false)
                 || walletRepository.findByWalletId(transfer.getToWalletId())
-                .map(wallet -> Objects.equals(wallet.getUserId(), userId))
-                .orElse(false);
-            if (!ownsTransferWallet) {
-                throw new ApiException("You do not have access to this transfer", HttpStatus.FORBIDDEN);
-            }
+                        .map(wallet -> Objects.equals(wallet.getUserId(), userId))
+                        .orElse(false);
+        if (!ownsTransferWallet) {
+            throw new ApiException("You do not have access to this transfer", HttpStatus.FORBIDDEN);
+        }
         return TransferMapper.toResponse(transfer);
     }
 

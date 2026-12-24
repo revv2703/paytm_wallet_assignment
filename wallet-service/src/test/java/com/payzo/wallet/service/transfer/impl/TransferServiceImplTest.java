@@ -57,14 +57,13 @@ class TransferServiceImplTest {
                 idempotencyService,
                 clock,
                 Optional.empty(),
-                walletMetricsService
-        );
+                walletMetricsService);
 
         // Mock Security Context
         Authentication authentication = mock(Authentication.class);
         when(authentication.isAuthenticated()).thenReturn(true);
         when(authentication.getName()).thenReturn("user_1");
-        
+
         SecurityContext securityContext = mock(SecurityContext.class);
         when(securityContext.getAuthentication()).thenReturn(authentication);
         SecurityContextHolder.setContext(securityContext);
@@ -81,8 +80,7 @@ class TransferServiceImplTest {
                 "wal_from",
                 "wal_to",
                 100L,
-                "key_123"
-        );
+                "key_123");
 
         WalletEntity fromWallet = new WalletEntity("wal_from", "user_different", 500L, Instant.now());
         WalletEntity toWallet = new WalletEntity("wal_to", "user_2", 200L, Instant.now());
@@ -94,33 +92,33 @@ class TransferServiceImplTest {
                 .hasMessageContaining("You do not own the sender wallet");
     }
 
-            @Test
-            void getTransferShouldRejectNonParticipants() {
-            TransferEntity transfer = new TransferEntity("transfer_1", "wal_from", "wal_to", 100L,
+    @Test
+    void getTransferShouldRejectNonParticipants() {
+        TransferEntity transfer = new TransferEntity("transfer_1", "wal_from", "wal_to", 100L,
                 "key_1", "COMPLETED", Instant.now());
-            when(transferRepository.findByTransferId("transfer_1")).thenReturn(Optional.of(transfer));
-            when(walletRepository.findByWalletId("wal_from"))
+        when(transferRepository.findByTransferId("transfer_1")).thenReturn(Optional.of(transfer));
+        when(walletRepository.findByWalletId("wal_from"))
                 .thenReturn(Optional.of(new WalletEntity("wal_from", "user_2", 500L, Instant.now())));
-            when(walletRepository.findByWalletId("wal_to"))
+        when(walletRepository.findByWalletId("wal_to"))
                 .thenReturn(Optional.of(new WalletEntity("wal_to", "user_3", 200L, Instant.now())));
 
-            assertThatThrownBy(() -> transferService.getTransfer("transfer_1"))
+        assertThatThrownBy(() -> transferService.getTransfer("transfer_1"))
                 .isInstanceOf(ApiException.class)
                 .hasMessageContaining("You do not have access to this transfer");
-            }
+    }
 
-            @Test
-            void getTransferShouldAllowARecipientToReadTransfer() {
-            TransferEntity transfer = new TransferEntity("transfer_1", "wal_from", "wal_to", 100L,
+    @Test
+    void getTransferShouldAllowARecipientToReadTransfer() {
+        TransferEntity transfer = new TransferEntity("transfer_1", "wal_from", "wal_to", 100L,
                 "key_1", "COMPLETED", Instant.now());
-            when(transferRepository.findByTransferId("transfer_1")).thenReturn(Optional.of(transfer));
-            when(walletRepository.findByWalletId("wal_from"))
+        when(transferRepository.findByTransferId("transfer_1")).thenReturn(Optional.of(transfer));
+        when(walletRepository.findByWalletId("wal_from"))
                 .thenReturn(Optional.of(new WalletEntity("wal_from", "user_2", 500L, Instant.now())));
-            when(walletRepository.findByWalletId("wal_to"))
+        when(walletRepository.findByWalletId("wal_to"))
                 .thenReturn(Optional.of(new WalletEntity("wal_to", "user_1", 200L, Instant.now())));
 
-            TransferResponse response = transferService.getTransfer("transfer_1");
+        TransferResponse response = transferService.getTransfer("transfer_1");
 
-            assertThat(response.id()).isEqualTo("transfer_1");
-            }
+        assertThat(response.id()).isEqualTo("transfer_1");
+    }
 }
