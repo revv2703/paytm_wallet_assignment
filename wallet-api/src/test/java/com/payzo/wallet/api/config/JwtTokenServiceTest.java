@@ -3,6 +3,7 @@ package com.payzo.wallet.api.config;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import com.payzo.wallet.config.JwtTokenService;
 import io.jsonwebtoken.JwtException;
 import org.junit.jupiter.api.Test;
 
